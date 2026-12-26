@@ -65,7 +65,7 @@ ul{list-style:none;margin:0;padding:0}
 #gps{width:100%;margin-top:6px;background:var(--yolk);color:#241311}
 .chipline{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}.chipline:empty{display:none}.chipline label,.chipline button{position:relative;flex:none;font-size:15px}.chipline button{padding:0 14px;font-weight:500}
 .chipline input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.chipline span{display:flex;align-items:center;min-height:44px;padding:0 13px;border:1.5px solid var(--line);border-radius:22px}.chipline input:checked+span{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.chipline input:focus-visible+span{outline:3px solid var(--yolk);outline-offset:-3px}
-#fl .two{margin-bottom:8px}#rec .go{margin-top:8px}#rec .go :is(button,.map):not(.main){background:var(--bg);border:1.5px solid var(--line)}.rows .sep{padding:14px 0 6px;color:var(--sub);font-size:15px;font-weight:700}
+.chipline select{flex:none;width:auto;min-height:44px;border-radius:22px;font-size:15px}#quick{flex-wrap:wrap}#rec .go{margin-top:8px}#rec .go :is(button,.map):not(.main){background:var(--bg);border:1.5px solid var(--line)}.rows .sep{padding:14px 0 6px;color:var(--sub);font-size:15px;font-weight:700}
 .card .sum{color:var(--sub);font-size:15px;overflow-wrap:anywhere}.card .sum b{color:var(--ink);font-size:16px}
 #sheet,#dlg{overflow:auto}#sb .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#sb .top button{flex:none}
 #sb .act{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));margin:4px -18px -20px;padding:12px 18px 16px;border-top:1px solid var(--line)}#sb .act button{padding-inline:2px;font-size:15px;white-space:nowrap}#sb .act .main{flex:auto}
@@ -121,8 +121,7 @@ fieldset{border:0;margin:0;padding:0}
 <section id="p-shop" role="tabpanel" aria-labelledby="t-shop" hidden></section>
 <section id="p-find" role="tabpanel" aria-labelledby="t-find">
 <form id="ff" autocomplete="off"><label for="area">どのあたり?</label><div class="go"><input id="area" maxlength="40" placeholder="駅名、街、お店の名前"><button class="main" id="go">探す</button></div><button type="button" id="gps" hidden>現在地から探す</button><div id="sug"></div><button type="button" id="kt">関東のお店を全部見る</button><div id="recent" class="chipline"></div>
-<div class="chipline" id="quick"><label><input type="checkbox" id="fopen"><span>いま営業中</span></label><label><input type="checkbox" id="fnear"><span>駅から10分</span></label></div>
-<details id="fl"><summary id="fs">ほかの条件</summary><div class="two"><label>予算<select id="fbud"><option value="">指定なし</option><option value="1000">1,000円まで</option><option value="1500">1,500円まで</option><option value="2000">2,000円まで</option></select></label><label>種類<select id="fk"></select></label></div><div class="chipline"><label><input type="checkbox" id="flow"><span>評価が低い店も表示</span></label></div></details></form>
+<div class="chipline" id="quick"><select id="fk" aria-label="種類"></select><label><input type="checkbox" id="fopen"><span>いま営業中</span></label><label><input type="checkbox" id="flow"><span>評価が低い店も表示</span></label></div></form>
 <details id="trip" hidden><summary>行く場所をまとめて調べる</summary><form id="tf" autocomplete="off"><label>駅名や街(5か所まで、「、」で区切る)<input id="ti" maxlength="120" placeholder="例: 梅田、京都駅、博多駅"></label><p class="meta">追加料金はかかりませんが、1か所ごとにClaudeの利用枠を使います。1か所に1〜2分かかるので、画面は開いたままにしてください。2週間以内に調べた場所は、調べ直さずにそのまま使います。</p><div class="go"><button class="main" id="tgo">まとめて調べる</button><button type="button" id="tstop" hidden>やめる</button><a class="map go2" id="tgo2" target="_blank" rel="noopener" hidden>Web版で開く</a></div></form><ul id="tl" role="status"></ul></details>
 <p id="floading" role="status" hidden></p>
 <div id="res" hidden>
@@ -305,7 +304,6 @@ const packs=new Map,getPack=i=>{if(!packs.has(i))packs.set(i,getJ('t/'+i+'.json'
 const tileAt=(y,x)=>Math.floor(y/D)+'_'+Math.floor(x/D);
 const loadT=k=>{if(!tileSet.has(k))return Promise.resolve(null);if(!tiles.has(k))tiles.set(k,getPack(tileSet.get(k)).then(a=>{const o=a[k];o.s=o.s.map(([sid,shop,y,x,place,kind,ph,web])=>({sid,shop,y,x,place,kind,ph,web}));return o}).catch(e=>{tiles.delete(k);throw e}));return tiles.get(k)};
 const dist=(a,b)=>{const k=Math.cos(a.y/1e5*Math.PI/180);return Math.hypot(a.y-b.y,(a.x-b.x)*k)*1.112};
-const near10=o=>o.nr??!!(o.st&&o.st.m*1.25/80<=10);
 const walk=m=>`徒歩${Math.max(1,Math.ceil(m*1.25/80))}分`;
 const nrmC=new Map,nrm=t=>{let v=nrmC.get(t);if(v==null){v=(t||'').normalize('NFKC').replace(/[\s・\-ー'’()]/g,'').toLowerCase();if(nrmC.size>9e4)nrmC.clear();nrmC.set(t,v)}return v};
 const keyOf=o=>o.sid||(o.id?'w'+o.id:'');
@@ -334,10 +332,8 @@ function row(o,attr,why){
   return `<li><button data-${attr}="${esc(keyOf(o))}">${ph?`<img src="${esc(pic(ph.photo))}" alt="" loading="lazy">`:`<svg viewBox="0 0 200 200" aria-hidden="true">${bowl(i?.kind||o.kind)}</svg>`}<span><b>${esc(o.shop)}</b>${attr==='shop'&&mine(o).length?'<span class="ok">行った</span>':''}${fresh(o)?`<span class="new">${esc(fresh(o))}</span>`:''}${why?`<span class="why">${esc(why)}</span>`:''}<span class="rate">${esc(rate)}</span>${tasteText(i)?`<span>${esc(tasteText(i))}</span>`:''}${state2(o)}<span class="meta">${esc([m!=null?(m<3000?walk(m):(m/1000).toFixed(1)+'km'):'',i?.kind||o.kind,o.place].filter(Boolean).join(' / '))}</span></span></button></li>`;
 }
 function pass(o){
-  const i=info(o),b=+$('fbud').value,k=$('fk').value;
-  if($('fnear').checked&&!near10(o))return false;
+  const i=info(o),k=$('fk').value;
   if($('fopen').checked&&openNow(i)!==true)return false;
-  if(b&&!(i?.budget&&i.budget<=b))return false;
   if(k&&(i?.kind||o.kind)!==k)return false;
   return true;
 }
@@ -368,7 +364,7 @@ function score(o){
     if(x.count>=300&&good&&!why.includes('レビューが多い'))why.push('レビューが多い');
   }
   if(op===true){v+=.4;why.push('いま営業中')}else if(op===false)v-=1;
-  return{v:v-(center&&o.x?dist(o,center)/3000:0),fit,good,why:why.slice(0,3).join('、')};
+  return{v:v-(center&&o.x?Math.max(0,dist(o,center)-3000)/5000:0),fit,good,why:why.slice(0,3).join('、')};
 }
 /* Web version: open the Claude version at the same place. Only a rounded place goes in the address, and the search starts there when the person presses the button */
 function drawBring(on){
@@ -389,12 +385,13 @@ function drawRec(ok){
   $('rh').textContent=wait?(l.length?'まずは近いお店':'おすすめ'):`迷ったらこの${l.length}軒`;
   drawBring(wait||l.length<3);
   $('ask').hidden=!sample||looking.size>0||!wait&&l.length>2;
-  $('rwhy').textContent=(prof.has?`好み: ${t.join('、')}。`:'')+(wait&&finding?`評判のよいお店をウェブで調べています${foundN?`。いま${foundN}軒わかりました`:''}。わかりしだい入れ替えます。画面は開いたままにしてください。`:wait&&l.length?(failMsg||(HERE?'評価のデータがまだない場所なので、近さと好みで出しています':'評価はまだ調べていません'))+'。':l.length?(prof.has?(l.some(x=>went(x.o))?'行ったことのないお店を先に、好みと評判で選びました。':'行ったことのないお店から、好みと評判で選びました。'):'いまは評判で選んでいます。下で好みを選ぶか、食べた一杯に星を付けると、好みに合わせます。'):'条件に合うお店がありません。条件をゆるめるか、場所を変えてみてください。');
+  $('rwhy').textContent=(prof.has?`好み: ${t.join('、')}。`:'')+(wait&&finding?`評判のよいお店をウェブで調べています${foundN?`。いま${foundN}軒わかりました`:''}。わかりしだい入れ替えます。画面は開いたままにしてください。`:wait&&l.length?(failMsg||(HERE?'評価のデータがまだない場所なので、近いお店を出しています':'評価はまだ調べていません'))+'。':l.length?(prof.has?(l.some(x=>went(x.o))?'行ったことのないお店を先に、好みと評判で選びました。':'行ったことのないお店から、好みと評判で選びました。'):'いまは評判で選んでいます。下で好みを選ぶか、食べた一杯に星を付けると、好みに合わせます。'):'条件に合うお店がありません。条件をゆるめるか、場所を変えてみてください。');
   const best=(f,min)=>{if(wait)return null;const v=l.map(x=>f(x.o)).filter(x=>x!=null);if(l.length<2||v.length<2)return null;const b=min?Math.min(...v):Math.max(...v);return v.filter(x=>x===b).length===1?b:null};
-  const tb=o=>info(o)?.rates?.find(x=>x.site==='食べログ')?.score??null,ds=o=>center&&o.x?Math.round(dist(o,center)):null,bd=o=>info(o)?.menu?.find(m=>m.price)?.price??null,rc=o=>info(o)?.taste?.rich??null;
-  const B=[[tb,best(tb),'評価がいちばん高い'],[ds,best(ds,1),'いちばん近い'],[bd,best(bd,1),'値段が控えめ'],[rc,best(rc),'いちばんこってり'],[rc,best(rc,1),'いちばんあっさり']];
+  const tb=o=>info(o)?.rates?.find(x=>x.site==='食べログ')?.score??null,ds=o=>center&&o.x?Math.round(dist(o,center)):null,rc=o=>info(o)?.taste?.rich??null;
+  const rv=o=>Math.max(0,...(info(o)?.rates||[]).map(x=>x.count||0))||null,kd=o=>info(o)?.kind||o.kind||'',only=o=>!wait&&l.length>1&&kd(o)&&kd(o)!=='その他'&&l.filter(x=>kd(x.o)===kd(o)).length===1;
+  const B=[[tb,best(tb),'評価がいちばん高い'],[rv,best(rv),'レビューがいちばん多い'],[rc,best(rc),'いちばんこってり'],[rc,best(rc,1),'いちばんあっさり']];
   $('recs').innerHTML=l.map(({o,s})=>{
-    const i=info(o),m=ds(o),tags=[...went(o)?['行った']:[],...B.filter(([f,b])=>b!=null&&f(o)===b).slice(0,2).map(x=>x[2])];
+    const i=info(o),m=ds(o),tags=[...went(o)?['行った']:[],...only(o)?[kd(o)]:[],...B.filter(([f,b])=>b!=null&&f(o)===b).slice(0,2).map(x=>x[2])];
     const w=m!=null?(m<3000?walk(m):(m/1000).toFixed(1)+'km'):o.place;
     return `<button class="card" data-shop="${esc(keyOf(o))}">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<b class="n">${esc(o.shop)}</b><span class="sum"><b>${esc(rateText(i)||(finding?'評価を確認中':'評価は未確認'))}</b>${w?` / ${esc(w)}`:''}</span>${s.why?`<span class="why">${esc(s.why)}</span>`:''}<span>${esc([tasteText(i)||i?.kind||o.kind,menuText(i)].filter(Boolean).join(' / '))}</span></button>`}).join('');
 }
@@ -425,16 +422,15 @@ function drawFind(){
     if(finding&&A.length)t.push('ほかの評判のよいお店を調べています');
     if(!shown.length)t.push(near.length?'条件に合うお店がありません':'この近くのお店は見つかりませんでした');
     if(bad.length&&!$('flow').checked)t.push(`評価の低い${bad.length}軒は隠しています`);
-    if($('fopen').checked||$('fbud').value)t.push('営業時間や予算がわかったお店だけを出しています');
-    $('fs').textContent=['fbud','fk'].some(x=>$(x).value)||$('flow').checked?'ほかの条件(選択中)':'ほかの条件';
+    if($('fopen').checked)t.push('営業時間がわかったお店だけを出しています');
     $('fmsg').textContent=t.length?t.join('。')+'。':'';$('fmsg').hidden=!t.length;
     $('more').hidden=!sample||looking.size>0||!A.length||!$('ask').hidden;$('stop').hidden=!looking.size;pins();
   }
   $('want').innerHTML=wants.map(w=>row(w,'want')).join('')||'<li><p class="meta">お店のページで「行きたい」を押すと、ここに残ります。</p></li>';
   $('spin').disabled=!wants.length;if(!wants.length)$('rnote').textContent='「行きたい」に入れたお店の中から、一軒を選びます。';else if(!rpick)$('rnote').textContent=`「行きたい」の${wants.length}軒から選びます。営業時間外とわかっている店は外します。`;
 }
-for(const i of['fopen','fnear','flow','fbud','fk','ord'])$(i).addEventListener('input',()=>{drawFind()});
-$('fk').innerHTML='<option value="">すべて</option>'+KINDS.slice(0,10).map(k=>`<option>${k[0]}</option>`).join('');
+for(const i of['fopen','flow','fk','ord'])$(i).addEventListener('input',()=>{drawFind()});
+$('fk').innerHTML='<option value="">すべての種類</option>'+KINDS.slice(0,10).map(k=>`<option>${k[0]}</option>`).join('');
 
 /* map */
 const dark=()=>getComputedStyle(document.body).backgroundColor!=='rgb(255, 255, 255)';
@@ -586,10 +582,10 @@ function facts(o,H){
   const h={};let hs=false;
   for(const d of DAYS)if(Array.isArray(o.hours?.[d])){const v=o.hours[d].filter(x=>/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(x)).slice(0,4);if(v.length||!o.hours[d].length){h[d]=v;hs=true}}
   const rates=(Array.isArray(o.rates)?o.rates:[]).filter(r=>r&&FLOOR[r.site]&&(r.score==null||r.score>=1&&r.score<=5)&&(r.score!=null||Number.isInteger(r.count))).slice(0,2).map(r=>({site:r.site,score:r.score??null,count:Number.isInteger(r.count)&&r.count>=0?r.count:null,url:hostOk(r.url,H)}));
-  return{at:Date.now(),rates,hours:hs?h:null,holiday:tx(o.holiday,60),busy:tx(o.busy,120),ticket:bo(o.ticket),pay:tx(o.pay,60),budget:Number.isInteger(o.budget)&&o.budget>99?o.budget:null,kind:KINDS.some(k=>k[0]===o.kind)?o.kind:'',taste:{soup:tx(o.taste?.soup,20),rich:[1,2,3,4,5].includes(o.taste?.rich)?o.taste.rich:null,noodle:tx(o.taste?.noodle,20)},menu:(Array.isArray(o.menu)?o.menu:[]).filter(m=>tx(m?.name,40)).slice(0,2).map(m=>({name:tx(m.name,40),price:Number.isInteger(m.price)&&m.price>0?m.price:null})),good:tx(o.good,60),bad:tx(o.bad,60),gone:o.gone===true,opened:/^20\d\d-(0[1-9]|1[0-2])$/.test(o.opened||'')?o.opened:'',url:hostOk(o.url,H)};
+  return{at:Date.now(),rates,hours:hs?h:null,holiday:tx(o.holiday,60),busy:tx(o.busy,120),ticket:bo(o.ticket),pay:tx(o.pay,60),kind:KINDS.some(k=>k[0]===o.kind)?o.kind:'',taste:{soup:tx(o.taste?.soup,20),rich:[1,2,3,4,5].includes(o.taste?.rich)?o.taste.rich:null,noodle:tx(o.taste?.noodle,20)},menu:(Array.isArray(o.menu)?o.menu:[]).filter(m=>tx(m?.name,40)).slice(0,2).map(m=>({name:tx(m.name,40),price:Number.isInteger(m.price)&&m.price>0?m.price:null})),good:tx(o.good,60),bad:tx(o.bad,60),gone:o.gone===true,opened:/^20\d\d-(0[1-9]|1[0-2])$/.test(o.opened||'')?o.opened:'',url:hostOk(o.url,H)};
 }
-const SCHEMA=`"rates":[{"site":"食べログ","score":3.52,"count":412,"url":"確認したページ"},{"site":"Google","score":4.1,"count":980,"url":"..."}],"hours":{"月":["11:00-15:00","18:00-23:00"],"火":[]},"holiday":"定休日","busy":"混みやすい時間や待ち時間","ticket":true,"pay":"支払い方法(現金のみ、カード可など)","budget":1200,"taste":{"soup":"豚骨魚介","rich":4,"noodle":"太麺"},"menu":[{"name":"看板メニュー","price":950}],"good":"よく褒められる点","bad":"不満が多い点","kind":"${KINDS.slice(0,10).map(k=>k[0]).join('|')}","gone":false,"url":"確認したページ"`;
-const RULES=`hoursは7曜日。休みの曜日は[]、わからない曜日は書かない。日をまたぐ時は "18:00-02:00"。ticketは食券制か。budgetは一人分のおおよその上限(円)。goneは閉店が確認できた時だけtrue。taste.richは1(あっさり)から5(こってり)。menuは看板メニューを最大2つ、値段は円。goodとbadは口コミ全体の傾向を自分の言葉で30字以内に要約し、原文を写さない。`;
+const SCHEMA=`"rates":[{"site":"食べログ","score":3.52,"count":412,"url":"確認したページ"},{"site":"Google","score":4.1,"count":980,"url":"..."}],"hours":{"月":["11:00-15:00","18:00-23:00"],"火":[]},"holiday":"定休日","busy":"混みやすい時間や待ち時間","ticket":true,"pay":"支払い方法(現金のみ、カード可など)","taste":{"soup":"豚骨魚介","rich":4,"noodle":"太麺"},"menu":[{"name":"看板メニュー","price":950}],"good":"よく褒められる点","bad":"不満が多い点","kind":"${KINDS.slice(0,10).map(k=>k[0]).join('|')}","gone":false,"url":"確認したページ"`;
+const RULES=`hoursは7曜日。休みの曜日は[]、わからない曜日は書かない。日をまたぐ時は "18:00-02:00"。ticketは食券制か。goneは閉店が確認できた時だけtrue。taste.richは1(あっさり)から5(こってり)。menuは看板メニューを最大2つ、値段は円。goodとbadは口コミ全体の傾向を自分の言葉で30字以内に要約し、原文を写さない。`;
 const SHORT='"rates":[{"site":"食べログ","score":3.52,"count":412,"url":"確認したページ"}],"kind":"'+KINDS.slice(0,10).map(k=>k[0]).join('|')+'","taste":{"soup":"豚骨魚介","rich":4,"noodle":"太麺"},"menu":[{"name":"看板メニュー","price":950}],"good":"よく褒められる点","opened":null';
 const RSHORT='taste.richは1(あっさり)から5(こってり)。menuは1つだけ、値段は円。goodは口コミの傾向を自分の言葉で20字以内。ランキングやまとめページで足りる分だけ調べ、検索は少ない回数で済ませる。';
 const failText=e=>e?.code==='rate_limited'?'いまは調べられる回数の上限です。しばらくしてから試してください':['not_granted','web_search_unavailable','sampling_disabled'].includes(e?.code)?'ウェブ検索が許可されていないため、評価を調べられません':'評価をうまく調べられませんでした。もう一度押してください';
@@ -656,8 +652,7 @@ function drawReg(){
   const nb=50+more*100;let last='',h='';
   for(const o of shown.slice(0,nb)){const t=top(o),g=t===0?'評価や記録のあるお店':t===1?'最近できたお店':KD.p[o.p]+KD.c[o.c][1];if(g!==last){h+=`<li class="sep">${esc(g)}</li>`;last=g}h+=row(o,'shop')}
   $('found').innerHTML=h;$('all').hidden=shown.length<=nb;$('all').textContent=`もっと見る(残り${num(shown.length-nb)}軒)`;
-  const t=[];if(!shown.length)t.push('条件に合うお店がありません');if(bad.length&&!$('flow').checked)t.push(`評価の低い${bad.length}軒は隠しています`);if($('fopen').checked||$('fbud').value)t.push('営業時間や予算がわかったお店だけを出しています');
-  $('fs').textContent=['fbud','fk'].some(x=>$(x).value)||$('flow').checked?'ほかの条件(選択中)':'ほかの条件';
+  const t=[];if(!shown.length)t.push('条件に合うお店がありません');if(bad.length&&!$('flow').checked)t.push(`評価の低い${bad.length}軒は隠しています`);if($('fopen').checked)t.push('営業時間がわかったお店だけを出しています');
   $('fmsg').textContent=t.length?t.join('。')+'。':'';$('fmsg').hidden=!t.length;$('more').hidden=true;$('stop').hidden=!looking.size;
   pins();
 }
@@ -702,7 +697,7 @@ const useArea=()=>{const a=center&&areas.get(areaKey(center));if(!a||Date.now()-
 async function discover(){
   if(!sample||!center||looking.size)return;
   try{localStorage.setItem('tried',JSON.stringify({k:areaKey(center),at:Date.now()}))}catch{}
-  const my=ctl=new AbortController,c=center,ak=areaKey(c),had=near.filter(o=>info(o)?.rates?.length).map(o=>o.shop).slice(0,40),k=$('fk').value||(pref.kinds.length===1?pref.kinds[0]:''),seen=new Map,want=[$('fopen').checked?'いま営業している':'',$('fbud').value?`予算${$('fbud').value}円以内`:''].filter(Boolean);
+  const my=ctl=new AbortController,c=center,ak=areaKey(c),had=near.filter(o=>info(o)?.rates?.length).map(o=>o.shop).slice(0,40),k=$('fk').value||(pref.kinds.length===1?pref.kinds[0]:''),seen=new Map,want=[$('fopen').checked?'いま営業している':''].filter(Boolean);
   failMsg='';finding=true;foundN=0;looking=new Set(['*']);drawFind();
   const st=stsNow.length?[...stsNow].sort((a,b)=>dist(a,c)-dist(b,c))[0].n:'';
   const eat=(t,H)=>{
@@ -778,7 +773,7 @@ function drawSheet(){
   const links=[...(i?.rates||[]).map(r=>[r.site+'で写真と口コミを見る',r.url]),!(i?.rates||[]).some(r=>r.url)&&i?.url?['情報元で写真と口コミを見る',i.url]:null,o.web?['お店のサイト',o.web]:null,...[['食べログ','site:tabelog.com '],['Google','']].filter(([n])=>!(i?.rates||[]).some(r=>r.site===n&&r.url)).map(([n,q])=>[n+'の口コミを探す','https://www.google.com/search?q='+encodeURIComponent(q+o.shop+' '+(o.approx?o.st?.n||o.city||'':(o.place||'').replace(/^(日本、)?〒[\d-]+\s*/,'').slice(0,18))+(q?'':' 口コミ'))])].filter(x=>x&&link(x[1]));
   $('sb').innerHTML=`<div class="top"><h2 id="sn">${esc(o.shop)}</h2><button data-a="close">閉じる</button></div>${pics.length?`<div class="pics">${pics.map(r=>`<img src="${esc(pic(r.photo))}" alt="${esc(r.menu||o.shop)}">`).join('')}</div>`:''}
 <p class="rate" role="status">${busy&&!i?'評価と営業時間を調べています。少し時間がかかります。':i?esc(rateText(i)||'ネットの評価は見つかりませんでした'):'評価と営業時間はまだ調べていません'}</p>${failMsg&&!busy&&!i?`<p class="ng">${esc(failMsg)}</p>`:''}${i?.gone?'<p class="ng">閉店したという情報があります</p>':state2(o)?`<p>${state2(o)}</p>`:''}
-<dl>${dl([['場所',o.place],['最寄り駅',o.st?`${o.st.n} ${o.st.m<4000?walk(o.st.m):(o.st.m/1000).toFixed(1)+'km'}`:''],['電話',o.ph],['種類',i?.kind||o.kind],['開店',fresh(o)]])}${busy&&i?'':''}${i?dl([['味',tasteText(i)||'わかりません'],['看板メニュー',menuText(i)||'わかりません'],['褒める声',i.good||'わかりません'],['不満の声',i.bad||'わかりません'],['きょう',today1(i)],['定休日',i.holiday||'わかりません'],['混む時間',i.busy||'わかりません'],['食券',i.ticket===true?'食券制':i.ticket===false?'食券ではない':'わかりません'],['支払い',i.pay||'わかりません'],['予算',i.budget?`${yen(i.budget)}くらいまで`:'わかりません']]):''}</dl>${busy&&i?'<p class="meta" role="status">営業時間や支払い方法を調べています。</p>':''}
+<dl>${dl([['場所',o.place],['最寄り駅',o.st?`${o.st.n} ${o.st.m<4000?walk(o.st.m):(o.st.m/1000).toFixed(1)+'km'}`:''],['電話',o.ph],['種類',i?.kind||o.kind],['開店',fresh(o)]])}${busy&&i?'':''}${i?dl([['味',tasteText(i)||'わかりません'],['看板メニュー',menuText(i)||'わかりません'],['褒める声',i.good||'わかりません'],['不満の声',i.bad||'わかりません'],['きょう',today1(i)],['定休日',i.holiday||'わかりません'],['混む時間',i.busy||'わかりません'],['食券',i.ticket===true?'食券制':i.ticket===false?'食券ではない':'わかりません'],['支払い',i.pay||'わかりません']]):''}</dl>${busy&&i?'<p class="meta" role="status">営業時間や支払い方法を調べています。</p>':''}
 ${i?.hours?`<details><summary>1週間の営業時間</summary><dl>${dl([1,2,3,4,5,6,0].map(d=>[DAYS[d]+'曜',Array.isArray(i.hours[DAYS[d]])?(i.hours[DAYS[d]].join('、')||'休み'):'わかりません']))}</dl></details>`:''}
 ${me.some(r=>r.memo)?`<div><b>自分のレビュー</b>${me.filter(r=>r.memo).map(r=>`<p>${stars(r.star|0)} ${esc(r.memo)}</p>`).join('')}</div>`:''}
 ${links.length?`<div>${links.map(([a,u])=>`<a href="${esc(link(u))}" target="_blank" rel="noopener">${esc(a)}</a>`).join('')}</div>`:''}
