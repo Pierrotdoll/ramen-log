@@ -27,6 +27,7 @@ navigator.storage?.persist?.().catch(()=>{});
 window.ramenLocal={
   use:async n=>{await start;return{db:{collection},user:{id:async()=>'me'},assets}[n]||null},
   pic:id=>urls.get(id)||'',
+  all:k=>collection(LISTS[k]).all(),
   dump:async()=>{const o={app:'ramen-log',photos:{}};for(const k in LISTS)o[k]=await collection(LISTS[k]).all();for(const[k,b]of await photos())o.photos[k]=await b64(b);return o},
   load:async d=>{
     let n=0;

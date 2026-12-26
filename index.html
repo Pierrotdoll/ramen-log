@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>麺めぐり</title>
+<meta name="claude:search" content="ラーメン屋を探して、食べた一杯を写真、点数、レビューと一緒に残すアプリ。駅名や街の名前で近くの店を調べ、地図と一覧で見比べ、行きたい店からルーレットで選べる。関東の店を都県や市区町村でまとめて見ることもできる。Ramen finder and food diary with a map.">
 <meta name="claude:search" content="食べたラーメンを記録する日記アプリ。店名、場所、種類、点数、値段、写真、レビューを残し、駅や街の近くのラーメン屋をアプリ内の地図で探せる。評価、レビュー数、営業時間を調べ、条件でしぼり込み、行きたい店からルーレットで選べる。記録と星から好みを読み取り、合う店をすすめる。杯数や使った金額、よく行く店をグラフで見られる。開くとお店探しの画面が出る。朱色の見出しに丼の絵が目印。Ramen log, food diary, noodle tracker.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -120,10 +121,10 @@ fieldset{border:0;margin:0;padding:0}
 <form id="ff" autocomplete="off"><label for="area">どのあたり?</label><div class="go"><input id="area" maxlength="40" placeholder="駅名、街、お店の名前"><button class="main" id="go">探す</button></div><button type="button" id="gps" hidden>現在地から探す</button><div id="sug"></div><button type="button" id="kt">関東のお店を全部見る</button><div id="recent" class="chipline"></div>
 <div class="chipline" id="quick"><label><input type="checkbox" id="fopen"><span>いま営業中</span></label><label><input type="checkbox" id="fnear"><span>駅から10分</span></label></div>
 <details id="fl"><summary id="fs">ほかの条件</summary><div class="two"><label>予算<select id="fbud"><option value="">指定なし</option><option value="1000">1,000円まで</option><option value="1500">1,500円まで</option><option value="2000">2,000円まで</option></select></label><label>種類<select id="fk"></select></label></div><div class="chipline"><label><input type="checkbox" id="flow"><span>評価が低い店も表示</span></label></div></details></form>
-<details id="trip" hidden><summary>行く場所をまとめて調べる</summary><form id="tf" autocomplete="off"><label>駅名や街(5か所まで、「、」で区切る)<input id="ti" maxlength="120" placeholder="例: 梅田、京都駅、博多駅"></label><p class="meta">追加料金はかかりませんが、1か所ごとにClaudeの利用枠を使います。1か所に1〜2分かかるので、画面は開いたままにしてください。2週間以内に調べた場所は、調べ直さずにそのまま使います。</p><div class="go"><button class="main" id="tgo">まとめて調べる</button><button type="button" id="tstop" hidden>やめる</button><button type="button" id="tcp" hidden>全部の評価をコピー(Web版用)</button></div></form><ul id="tl" role="status"></ul></details>
+<details id="trip" hidden><summary>行く場所をまとめて調べる</summary><form id="tf" autocomplete="off"><label>駅名や街(5か所まで、「、」で区切る)<input id="ti" maxlength="120" placeholder="例: 梅田、京都駅、博多駅"></label><p class="meta">追加料金はかかりませんが、1か所ごとにClaudeの利用枠を使います。1か所に1〜2分かかるので、画面は開いたままにしてください。2週間以内に調べた場所は、調べ直さずにそのまま使います。</p><div class="go"><button class="main" id="tgo">まとめて調べる</button><button type="button" id="tstop" hidden>やめる</button><a class="map go2" id="tgo2" target="_blank" rel="noopener" hidden>Web版で開く</a></div></form><ul id="tl" role="status"></ul></details>
 <p id="floading" role="status" hidden></p>
 <div id="res" hidden>
-<section id="rec" aria-labelledby="rh"><h2 id="rh">迷ったらこの3軒</h2><p id="rwhy" class="meta"></p><div class="go"><button class="main" id="ask" hidden>評判のよいお店を調べる</button><button id="stop" hidden>調べるのをやめる</button><button id="cp" hidden>評価データをコピー(Web版用)</button></div><div id="recs"></div><div id="bring" hidden><p class="meta" id="bt"></p><div class="go"><a class="map" id="bh" target="_blank" rel="noopener" hidden>Claude版を開く</a><button id="bp">コピーした評価を貼り付け</button></div><p id="bm" class="meta" role="status"></p></div>
+<section id="rec" aria-labelledby="rh"><h2 id="rh">迷ったらこの3軒</h2><p id="rwhy" class="meta"></p><div class="go"><button class="main" id="ask" hidden>評判のよいお店を調べる</button><button id="stop" hidden>調べるのをやめる</button><a class="map go2" target="_blank" rel="noopener" hidden>Web版で開く</a></div><div id="recs"></div><div id="bring" hidden><p class="meta" id="bt"></p><div class="go"><a class="map" id="bh" target="_blank" rel="noopener" hidden>Claude版を開く</a><button id="bp">コピーした評価を貼り付ける</button></div><p id="bm" class="meta" role="status"></p></div>
 <details id="pref"><summary>好みを自分で選ぶ</summary><fieldset><legend>好きな種類</legend><div class="chips" id="pk"></div></fieldset><div class="two"><label>濃さ<select id="pr"><option value="">記録から決める</option><option value="1.5">あっさり</option><option value="3">ほどよい濃さ</option><option value="4.5">こってり</option></select></label><label>麺<select id="pn"><option value="">記録から決める</option><option value="細">細麺</option><option value="太">太麺</option></select></label></div><p id="pmsg" class="meta" role="status"></p></details></section>
 <section id="kb" aria-labelledby="kh" hidden><h2 id="kh">関東のお店</h2><div class="chipline" id="kp" role="group" aria-label="都県"></div><div class="two"><label>市区町村<select id="kc"></select></label><label>店名<input id="kq" type="search" maxlength="40" placeholder="名前の一部" autocomplete="off"></label></div></section>
 <div id="lh"><div class="seg" role="group" aria-label="表示の切り替え"><button id="vl" aria-pressed="true">一覧</button><button id="vm" aria-pressed="false">地図</button></div><select id="ord" aria-label="お店の並び順"><option value="near">近い順</option><option value="rec">おすすめ順</option></select></div>
@@ -141,7 +142,7 @@ fieldset{border:0;margin:0;padding:0}
 <ul id="want" class="rows"></ul>
 </section>
 <section id="p-stat" role="tabpanel" aria-labelledby="t-stat" hidden><div id="stats"></div>
-<div id="io"><h2>データ</h2><p class="meta" id="iohelp"></p><div class="go"><button id="exp"></button><button id="imp" hidden>読み込む</button></div><textarea id="iot" rows="4" hidden aria-label="データの文字"></textarea><p id="iom" role="status"></p></div></section>
+<div id="io"><h2>データ</h2><p class="meta" id="iohelp"></p><div class="go"><a class="map go2" target="_blank" rel="noopener" hidden>Web版で開く</a><button id="exp"></button><button id="imp" hidden>読み込む</button></div><textarea id="iot" rows="4" hidden aria-label="データの文字"></textarea><p id="iom" role="status"></p></div></section>
 </main>
 <button id="add" class="main">一杯を記録</button>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
@@ -375,8 +376,7 @@ function drawRec(ok){
   /* nothing rated yet: show the closest shops at once instead of an empty box */
   const wait=!l.length;if(wait)l.push(...ok.filter(o=>!low(o)&&!mine(o).length&&!info(o)&&!o.approx).slice(0,prof.has?15:3).map(o=>({o,s:score(o)})).sort((a,b)=>b.s.v-a.s.v).slice(0,3));
   $('rh').textContent=wait?(l.length?'まずは近いお店':'おすすめ'):`迷ったらこの${l.length}軒`;
-  $('bring').hidden=!HERE||!wait;if(HERE&&wait){const q=[...stsNow].sort((a,b)=>dist(a,center)-dist(b,center))[0]?.n;$('bt').textContent=`評価は、Claude版で「${q||center.n}」を探して「評価データをコピー」を押し、ここに貼り付けると入ります。追加料金はかかりません。`;let h='';try{h=localStorage.getItem('home')||''}catch{}$('bh').hidden=!h;if(h)$('bh').href=h}
-  $('cp').hidden=!!HERE||looking.size>0||wait;
+  $('bring').hidden=!HERE||!wait;if(HERE&&wait){const q=[...stsNow].sort((a,b)=>dist(a,center)-dist(b,center))[0]?.n;$('bt').textContent=`評価と口コミの要約は、Claude版で「${q||center.n}」を探して「Web版で開く」を押すと、ここに自動で入ります。追加料金はかかりません。`;let h='';try{h=localStorage.getItem('home')||''}catch{}$('bh').hidden=!h;if(h)$('bh').href=h}
   $('ask').hidden=!sample||looking.size>0||!wait;
   $('rwhy').textContent=(prof.has?`好み: ${t.join('、')}。`:'')+(wait&&finding?`評判のよいお店をウェブで調べています${foundN?`。いま${foundN}軒わかりました`:''}。わかりしだい入れ替えます。画面は開いたままにしてください。`:wait&&l.length?(failMsg||(HERE?'評価のデータがまだない場所なので、近さと好みで出しています':'評価はまだ調べていません'))+'。':l.length?(prof.has?'まだ食べていないお店から、好みと評判で選びました。':'いまは評判で選んでいます。下で好みを選ぶか、食べた一杯に星を付けると、好みに合わせます。'):'条件に合うお店がありません。条件をゆるめるか、場所を変えてみてください。');
   const best=(f,min)=>{if(wait)return null;const v=l.map(x=>f(x.o)).filter(x=>x!=null);if(l.length<2||v.length<2)return null;const b=min?Math.min(...v):Math.max(...v);return v.filter(x=>x===b).length===1?b:null};
@@ -398,7 +398,7 @@ async function savePref(){
 }
 $('pref').addEventListener('change',()=>{pref={kinds:[...document.querySelectorAll('#pk input:checked')].map(e=>e.value),rich:$('pr').value,noodle:$('pn').value};drawFind();savePref()});
 function drawFind(){
-  prof=profile();
+  prof=profile();linkWeb();
   $('rec').hidden=$('ord').hidden=!!reg;$('kb').hidden=!reg;
   if(reg)drawReg();else if(center){
     const ok=near.filter(pass),bad=ok.filter(low);
@@ -734,7 +734,7 @@ async function lookup(list){
 $('more').onclick=$('ask').onclick=()=>discover();
 /* several places in one go, one after another, so the results can be copied to the web version once */
 let trip=null;
-const drawTrip=()=>{$('tl').innerHTML=(trip?.l||[]).map(x=>`<li><span>${esc(x.c?.n||x.t)}</span><span>${esc(x.s)}</span></li>`).join('');$('tgo').hidden=!!trip?.on;$('tstop').hidden=!trip?.on;$('tcp').hidden=!!trip?.on||!trip?.l.some(x=>x.ok);$('tcp').textContent='全部の評価をコピー(Web版用)'};
+const drawTrip=()=>{$('tl').innerHTML=(trip?.l||[]).map(x=>`<li><span>${esc(x.c?.n||x.t)}</span><span>${esc(x.s)}</span></li>`).join('');$('tgo').hidden=!!trip?.on;$('tstop').hidden=!trip?.on;linkWeb()};
 $('tf').onsubmit=async e=>{
   e.preventDefault();if(trip?.on||!sample)return;
   const names=[...new Set($('ti').value.split(/[、,，\n]+/).map(t=>t.trim()).filter(Boolean))].slice(0,5);if(!names.length){$('ti').focus();return}
@@ -751,7 +751,6 @@ $('tf').onsubmit=async e=>{
   my.on=false;drawTrip();
 };
 $('tstop').onclick=()=>{if(trip)trip.on=false;$('stop').click()};
-$('tcp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(pack()));$('tcp').textContent=`${infos.size}軒の評価をコピーしました`}catch{tab('stat');$('exp').click()}};
 $('all').onclick=()=>{more++;drawFind()};
 const view=m=>{$('p-map').hidden=!m;$('found').hidden=m;$('all').parentElement.hidden=m;$('vl').setAttribute('aria-pressed',!m);$('vm').setAttribute('aria-pressed',m);if(m){initMap();map?.invalidateSize();if(reg&&map&&!map.seen){map.seen=true;regFit=true}else if(center&&map&&!map.seen){map.seen=true;map.setView(LL(center.y,center.x),near.length<8?12:15.5,{animate:false})}base();if(regFit)fitReg();if(center||reg)pins()}};
 $('vl').onclick=()=>view(false);$('vm').onclick=()=>view(true);
@@ -765,7 +764,7 @@ const today1=i=>{const v=i.hours?.[DAYS[nowJ().d]];return Array.isArray(v)?(v.le
 function drawSheet(){
   const o=sheetOf,i=info(o),me=mine(o),pics=me.filter(r=>r.photo),w=wanted(o),busy=looking.has(keyOf(o));
   const dl=l=>l.filter(x=>x[1]&&!(i?.light&&x[1]==='わかりません')).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
-  const links=[...(i?.rates||[]).map(r=>[r.site+'で写真と口コミを見る',r.url]),!(i?.rates||[]).some(r=>r.url)&&i?.url?['情報元で写真と口コミを見る',i.url]:null,o.web?['お店のサイト',o.web]:null,!i?.rates?.length?['ウェブで評判を見る','https://www.google.com/search?q='+encodeURIComponent(o.shop+' '+(o.place||'')+' 食べログ')]:null].filter(x=>x&&link(x[1]));
+  const links=[...(i?.rates||[]).map(r=>[r.site+'で写真と口コミを見る',r.url]),!(i?.rates||[]).some(r=>r.url)&&i?.url?['情報元で写真と口コミを見る',i.url]:null,o.web?['お店のサイト',o.web]:null,...[['食べログ','site:tabelog.com '],['Google','']].filter(([n])=>!(i?.rates||[]).some(r=>r.site===n&&r.url)).map(([n,q])=>[n+'の口コミを探す','https://www.google.com/search?q='+encodeURIComponent(q+o.shop+' '+(o.approx?o.st?.n||o.city||'':(o.place||'').replace(/^(日本、)?〒[\d-]+\s*/,'').slice(0,18))+(q?'':' 口コミ'))])].filter(x=>x&&link(x[1]));
   $('sb').innerHTML=`<div class="top"><h2 id="sn">${esc(o.shop)}</h2><button data-a="close">閉じる</button></div>${pics.length?`<div class="pics">${pics.map(r=>`<img src="${esc(pic(r.photo))}" alt="${esc(r.menu||o.shop)}">`).join('')}</div>`:''}
 <p class="rate" role="status">${busy&&!i?'評価と営業時間を調べています。少し時間がかかります。':i?esc(rateText(i)||'ネットの評価は見つかりませんでした'):'評価と営業時間はまだ調べていません'}</p>${failMsg&&!busy&&!i?`<p class="ng">${esc(failMsg)}</p>`:''}${i?.gone?'<p class="ng">閉店したという情報があります</p>':state2(o)?`<p>${state2(o)}</p>`:''}
 <dl>${dl([['場所',o.place],['最寄り駅',o.st?`${o.st.n} ${o.st.m<4000?walk(o.st.m):(o.st.m/1000).toFixed(1)+'km'}`:''],['電話',o.ph],['種類',i?.kind||o.kind],['開店',fresh(o)]])}${busy&&i?'':''}${i?dl([['味',tasteText(i)||'わかりません'],['看板メニュー',menuText(i)||'わかりません'],['褒める声',i.good||'わかりません'],['不満の声',i.bad||'わかりません'],['きょう',today1(i)],['定休日',i.holiday||'わかりません'],['混む時間',i.busy||'わかりません'],['食券',i.ticket===true?'食券制':i.ticket===false?'食券ではない':'わかりません'],['支払い',i.pay||'わかりません'],['予算',i.budget?`${yen(i.budget)}くらいまで`:'わかりません']]):''}</dl>${busy&&i?'<p class="meta" role="status">営業時間や支払い方法を調べています。</p>':''}
@@ -804,11 +803,22 @@ $('spin').onclick=()=>{
 };
 $('rsee').onclick=()=>{if(rpick)openSheet(wants.find(w=>w.id===rpick.id)||rpick)};
 /* data in and out: ratings go from the Claude version to the web version; the web version also saves a full backup */
-$('iohelp').textContent=HERE?'記録と写真は、このスマホの中だけにあります。ときどき控えを保存してください。Claude版で調べた評価も、ここに貼り付けて読み込めます。':'この版で調べたお店の評価と、自分で追加したお店をコピーして、現在地が使えるWeb版に貼り付けられます。';
+$('iohelp').textContent=HERE?'記録と写真は、このスマホの中だけにあります。ときどき控えを保存してください。Claude版で調べた評価も、ここに貼り付けて読み込めます。':'この版で調べたお店の評価を、現在地が使えるWeb版に渡せます。「Web版で開く」なら自動で入ります。自分で追加したお店も渡すときは、コピーしてWeb版に貼り付けてください。';
 $('exp').textContent=HERE?'控えを保存する':'評価データをコピー';$('imp').hidden=!HERE;$('iot').hidden=!HERE;$('iot').placeholder='コピーしたデータ、または控えの中身を貼り付け';
-const CLAUDE='';
+const CLAUDE='',WEB='https://pierrotdoll.github.io/ramen-log/';
 const pack=()=>({app:'ramen-log',home:CLAUDE,info:Object.fromEntries(infos),area:Object.fromEntries(areas),own:Object.fromEntries(own.map(({sid,own:_,ph,web,...d})=>[sid.slice(1),d]))});
-$('cp').onclick=async()=>{const t=JSON.stringify(pack());try{await navigator.clipboard.writeText(t);$('cp').textContent=`${infos.size}軒の評価をコピーしました`}catch{tab('stat');$('exp').click()}};
+/* Web version hand-over: the results travel after the # of the link, which browsers never send to a server; the web version reads them and clears the address */
+const b64u=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const squeeze=async t=>b64u(new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()));
+let linkT;
+function linkWeb(){
+  if(HERE)return;clearTimeout(linkT);
+  linkT=setTimeout(async()=>{
+    const all=[...infos].filter(([,i])=>i?.at).sort((a,b)=>b[1].at-a[1].at),on=all.length>0&&!looking.size&&!trip?.on;let n=all.length,h='';
+    try{while(on&&n){h=await squeeze(JSON.stringify({app:'ramen-log',home:CLAUDE,c:center&&center.n!=='地図の場所'?{n:center.n,p:center.p,y:center.y,x:center.x}:null,info:Object.fromEntries(all.slice(0,n)),area:Object.fromEntries([...areas].sort((a,b)=>b[1].at-a[1].at).slice(0,n))}));if(h.length<6e4)break;n=Math.floor(n*.7);h=''}}catch{h=''}
+    for(const e of document.querySelectorAll('.go2')){e.hidden=!h||e.id==='tgo2'&&!trip?.l.some(x=>x.ok);if(h){e.href=WEB+'#d='+h;e.textContent=`Web版で開く(${n}軒の評価を渡す)`}}
+  },250);
+}
 $('exp').onclick=async()=>{
   if(HERE){const u=URL.createObjectURL(new Blob([JSON.stringify(await HERE.dump())],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='ramen-log-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('iom').textContent='控えのファイルを保存しました。';return}
   const t=JSON.stringify(pack());
@@ -819,6 +829,24 @@ async function bring(t){
   if(/^https:\/\/claude\.ai\/artifact\/\w+$/.test(d.home||''))try{localStorage.setItem('home',d.home)}catch{}
   return n;
 }
+/* results arriving in the link from the Claude version: only ratings and found shops are taken, never records */
+let gift=null;
+const takeHash=()=>{const m=HERE&&/^#d=([\w-]+)$/.exec(location.hash);if(!m)return;gift=m[1];entered=true;history.replaceState(null,'',location.pathname+location.search)};
+async function openGift(){
+  if(!gift)return;const g=gift;gift=null;
+  try{
+    const rd=new Blob([Uint8Array.from(atob(g.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(),td=new TextDecoder;let t='',size=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;size+=value.length;if(size>5e6)throw 0;t+=td.decode(value,{stream:true})}
+    const d=JSON.parse(t+td.decode()),now=Date.now();if(d?.app!=='ramen-log')throw 0;
+    const newer=async(k,ok)=>{const have=await HERE.all(k),o={};for(const[i,v]of Object.entries(d[k]||{}))if(/^[\w-]{1,80}$/.test(i)&&v&&Number.isFinite(v.at)&&v.at<=now+6e5&&ok(v)&&!(have[i]?.at>=v.at))o[i]=v;return o};
+    const info=await newer('info',v=>Array.isArray(v.rates)),area=await newer('area',v=>Array.isArray(v.shops));
+    await HERE.load({app:'ramen-log',info,area});
+    if(/^https:\/\/claude\.ai\/artifact\/\w+$/.test(d.home||''))try{localStorage.setItem('home',d.home)}catch{}
+    const n=Object.keys(info).length;toast(n?`${n}軒の評価を取り込みました`:'評価はすでに最新です');
+    const c=d.c;tab('find');if(c&&Number.isFinite(c.y)&&Number.isFinite(c.x)&&typeof c.n==='string'){await search({n:c.n.slice(0,40),p:typeof c.p==='string'?c.p.slice(0,10):'',y:c.y,x:c.x});$('area').value=c.n==='現在地'?'':c.n.slice(0,40)}else{entered=false;enter()}
+  }catch{entered=false;enter();toast('評価を読み込めませんでした。リンクをもう一度開いてください')}
+}
+if(HERE)addEventListener('hashchange',()=>{takeHash();openGift()});
 $('bp').onclick=async()=>{
   let t='';try{t=await navigator.clipboard.readText()}catch{tab('stat');$('iot').focus();$('iom').textContent='ここにコピーしたデータを貼り付けて「読み込む」を押してください。';return}
   try{$('bm').textContent=`${await bring(t)}件を読み込みました。`}catch{$('bm').textContent='評価データが見つかりません。Claude版で「評価データをコピー」を押してから、もう一度試してください。'}
@@ -862,7 +890,7 @@ async function start(kept){
     },()=>{clearTimeout(wait);note('');col=null;off()});
   }catch{clearTimeout(wait);note('');off()}
 }
-tab('find');
+takeHash();tab('find');openGift();
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
