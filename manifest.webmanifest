@@ -1,0 +1,1 @@
+{"name": "麺めぐり", "short_name": "麺めぐり", "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#c4230f", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
